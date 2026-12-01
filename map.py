@@ -1,30 +1,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import heapq
-
-
-dungeon_matrix = [
-[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-[0,1,1,1,1,2,2,2,2,3,3,3,0,0,4,4,4,5,5,5,5,6,6,6,6,0],
-[0,1,1,1,1,2,2,2,2,3,3,3,0,0,4,4,4,5,5,5,5,6,6,6,6,0],
-[0,1,1,1,1,2,2,2,2,3,3,3,0,0,4,4,4,5,5,5,5,6,6,6,6,0],
-[0,7,7,7,7,8,8,8,8,3,3,3,0,0,4,4,4,5,5,5,5,6,6,6,6,0],
-[0,7,7,7,7,8,8,8,8,3,3,3,0,0,4,4,4,10,10,10,10,11,11,11,11,0],
-[0,7,7,7,7,8,8,8,8,0,0,0,0,0,0,0,0,10,10,10,10,11,11,11,11,0],
-[0,7,7,7,7,8,8,8,8,0,9,9,9,9,9,9,0,10,10,10,10,11,11,11,11,0],
-[0,7,7,7,7,8,8,8,8,0,9,9,9,9,9,9,0,10,10,10,10,11,11,11,11,0],
-[0,0,0,0,0,0,0,0,0,0,9,9,9,9,9,9,0,0,0,0,0,0,0,0,0,0],
-[0,12,12,12,12,13,13,14,14,0,9,9,9,9,9,9,0,15,15,15,15,16,16,16,16,0],
-[0,12,12,12,12,13,13,14,14,0,9,9,9,9,9,9,0,15,15,15,15,16,16,16,16,0],
-[0,12,12,12,12,13,13,14,14,0,0,0,0,0,0,0,0,15,15,15,15,16,16,16,16,0],
-[0,12,12,12,12,18,18,18,18,19,19,19,0,0,20,20,20,20,15,15,15,16,16,16,16,0],
-[0,17,17,17,17,18,18,18,18,19,19,19,0,0,20,20,20,20,21,21,21,22,22,22,22,0],
-[0,17,17,17,17,18,18,18,18,19,19,19,0,0,20,20,20,20,21,21,21,22,22,22,22,0],
-[0,17,17,17,17,18,18,18,18,19,19,19,0,0,20,20,20,20,21,21,21,22,22,22,22,0],
-[0,17,17,17,17,18,18,18,18,19,19,19,0,0,20,20,20,20,21,21,21,22,22,22,22,0],
-[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
-
-]
+from dungeon_data import build_wall_edges, dungeon_matrix
 
 
 def find_nearest_block(matrix, reference, valid_range):
@@ -72,6 +49,8 @@ def astar_with_condition(matrix, start, end):
 def movement_astar(matrix, start, end):
     rows, cols = len(matrix), len(matrix[0])
     print(rows, cols, type(matrix))
+    wall_edges = build_wall_edges(matrix)
+
     def heuristic(a, b): #manhatan distance
         return(abs(a[0]- b[0]+ abs(a[1]-b[1])))
     
@@ -82,7 +61,16 @@ def movement_astar(matrix, start, end):
             #check that is a walkable path, 
             if 0 <= nx <  rows and 0 <= ny < cols:
                 cell_value = matrix[nx][ny]
-                if cell_value == 0 or cell_value >100 and cell_value< 300:
+                edge = tuple(sorted((node, (nx, ny))))
+                current_value = matrix[x][y]
+                is_doorway = (
+                    100 < current_value < 200 and cell_value == 0
+                ) or (
+                    100 < cell_value < 200 and current_value == 0
+                )
+                if (cell_value == 0 or 100 < cell_value < 300) and (
+                    edge not in wall_edges or is_doorway
+                ):
                     yield(nx, ny) 
     
     open_set = []
